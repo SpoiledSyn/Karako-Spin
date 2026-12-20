@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Karaoke Score</title>
+
+    <style>
+        :root {
+            --gold: #ffd875;
+            --cream: #fff4d1;
+            --row: clamp(47px, 8.4vh, 78px);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--cream);
+            text-align: center;
+            background:
+                radial-gradient(
+                    ellipse at 50% 30%,
+                    #742029 0%,
+                    transparent 53%
+                ),
+                linear-gradient(
+                    135deg,
+                    #140b12,
+                    #2b1018,
+                    #10090e
+                );
+            overflow-x: hidden;
+        }
+
+        main {
+            position: relative;
+            width: min(100%, 690px);
+            margin: auto;
+            padding: 20px 16px 24px;
+        }
+
+        /* HEADER */
+
+        header p {
+            margin: 0 0 7px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #ffd68a;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: Impact, "Arial Black", Arial, sans-serif;
+            font-size: clamp(35px, 8vw, 67px);
+            text-transform: uppercase;
+            color: #ffe39c;
+
+            text-shadow:
+                0 2px #b66b1c,
+                0 4px #78331c,
+                0 6px 15px #0009;
+        }
+
+        /* SLOT MACHINE BODY */
+
+        .machine {
+            position: relative;
+            width: min(100%, 480px);
+            margin: 23px auto 0;
+            filter: drop-shadow(0 20px 22px #0009);
+        }
+
+        .cabinet {
+            position: relative;
+            height: calc(var(--row) * 5 + 59px);
+
+            border-radius:
+                47% 47% 22px 22px /
+                23% 23% 22px 22px;
+
+            padding: 23px 26px 21px;
+
+            background: linear-gradient(
+                105deg,
+                #9f5a16,
+                #f9d27e 7%,
+                #fff4be 10%,
+                #ce8a21 15%,
+                #fbe89f 22%,
+                #aa5f15 50%,
+                #f4cf77 81%,
+                #fff0ae 87%,
+                #bd731e 94%,
+                #6f3413
+            );
+
+            border: 2px solid #ffedb6;
+
+            box-shadow:
+                inset 0 0 0 3px #804414,
+                inset 0 0 0 7px #eab04e,
+                0 0 26px #ffc45728;
+        }
+
+        /* MACHINE LIGHTS */
+
+        .outer-lamps {
+            position: absolute;
+            inset: 10px;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .bulb {
+            display: block;
+            position: absolute;
+            width: clamp(7px, 2.2vw, 12px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+
+            background: radial-gradient(
+                circle at 38% 32%,
+                white 0%,
+                #fff7d2 39%,
+                #ffcd65 65%,
+                #9b5417 100%
+            );
+
+            box-shadow:
+                0 0 8px #ffeea7,
+                0 0 15px #f7b44e80;
+        }
+
+        .machine.spinning .bulb {
+            animation: blink 0.65s alternate infinite;
+            animation-delay: calc(var(--i) * -0.065s);
+        }
+
+        .machine.finished .bulb {
+            animation: blink 0.28s alternate 6;
+            animation-delay: calc(var(--i) * -0.035s);
+        }
+
+        @keyframes blink {
+            from {
+                opacity: 0.35;
+                filter: brightness(0.8);
+            }
+
+            to {
+                opacity: 1;
+                filter: brightness(1.3);
+            }
+        }
+
+        /* RED INTERIOR */
+
+        .inner {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            border: 2px solid #71360c;
+
+            border-radius:
+                45% 45% 8px 8px /
+                21% 21% 8px 8px;
+
+            background-color: #86182a;
+
+            background-image:
+                linear-gradient(
+                    90deg,
+                    #e1973760 2px,
+                    transparent 2px
+                ),
+                linear-gradient(
+                    #e1973760 2px,
+                    transparent 2px
+                );
+
+            background-size: 30px 30px;
+
+            box-shadow: inset 0 0 35px 7px #210407;
+        }
+
+        /* NUMBER REEL */
+
+        .reel {
+            position: relative;
+            width: 82%;
+            max-width: 322px;
+
+            height: calc(var(--row) * 5);
+
+            border-radius:
+                15% 15% 14% 14% /
+                6% 6% 6% 6%;
+
+            padding: 0 clamp(15px, 5vw, 30px);
+
+            background: linear-gradient(
+                90deg,
+                #8a460e,
+                #eab04d 3%,
+                #fff6bf 7%,
+                #a45c12 11%,
+                #ffdc78 15%,
+                #b27117 50%,
+                #ffdc78 85%,
+                #a45c12 89%,
+                #fff6bf 93%,
+                #eab04d 97%,
+                #8a460e
+            );
+
+            box-shadow: 0 0 25px #000b;
+        }
+
+        .rail {
+            position: absolute;
+            top: 16px;
+            bottom: 16px;
+
+            width: clamp(15px, 5vw, 30px);
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .rail.left {
+            left: 0;
+        }
+
+        .rail.right {
+            right: 0;
+        }
+
+        .rail .bulb {
+            position: relative;
+        }
+
+        .viewport {
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+
+            background: #110e10;
+
+            border-left: 2px solid #a76c21;
+            border-right: 2px solid #a76c21;
+        }
+
+        .track {
+            will-change: transform;
+        }
+
+        /* INDIVIDUAL NUMBERS */
+
+        .number {
+            height: var(--row);
+
+            display: grid;
+            place-items: center;
+
+            background: linear-gradient(
+                #24201e,
+                #151217,
+                #211e19
+            );
+
+            border-bottom: 2px solid #ba7a2c;
+
+            font-family: Impact, "Arial Black", Arial, sans-serif;
+            font-weight: 900;
+            font-size: clamp(34px, 8vh, 63px);
+
+            color: #fff1be;
+
+            text-shadow:
+                0 2px #a66522,
+                0 4px 6px #000;
+        }
+
+        .number:nth-child(even) {
+            background: linear-gradient(
+                #64371b,
+                #492317,
+                #5a2d1b
+            );
+
+            color: #ffe59b;
+        }
+
+        .number.jackpot {
+            color: #fff7ab;
+            background: linear-gradient(#ba152a, #750b1d);
+        }
+
+        .number.winner {
+            color: #fff3c3;
+
+            background: linear-gradient(
+                #b72a31,
+                #771019
+            );
+
+            text-shadow:
+                0 2px #673017,
+                0 0 17px #ffd86c90;
+        }
+
+        /* REEL SHADOW */
+
+        .viewport::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+
+            pointer-events: none;
+
+            background: linear-gradient(
+                #08070adc 0%,
+                #08070a25 24%,
+                transparent 39%,
+                transparent 61%,
+                #08070a30 76%,
+                #08070adc 100%
+            );
+        }
+
+        /* SELECTED SCORE */
+
+        .window-highlight {
+            position: absolute;
+            z-index: 3;
+
+            top: 40%;
+            height: 20%;
+            width: 100%;
+
+            pointer-events: none;
+
+            border-top: 2px solid #ffe7a6;
+            border-bottom: 2px solid #ffe7a6;
+
+            background: #fdd17c08;
+
+            box-shadow:
+                0 0 14px #ffd16c45,
+                inset 0 0 9px #ffda8d33;
+        }
+
+        /* RED POINTER */
+
+        .pointer {
+            position: absolute;
+            z-index: 6;
+
+            right: -8px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            width: 51px;
+            height: 48px;
+
+            filter: drop-shadow(0 2px 3px #000a);
+        }
+
+        .pointer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+
+            clip-path: polygon(
+                0 50%,
+                100% 0,
+                100% 100%
+            );
+
+            background: linear-gradient(
+                135deg,
+                #ffbd64,
+                #ff4749 40%,
+                #9b1024 88%
+            );
+        }
+
+        /* MACHINE BASE */
+
+        .base {
+            position: relative;
+            width: 103%;
+            left: -1.5%;
+            height: 18px;
+
+            background: linear-gradient(
+                #c38a35,
+                #ffe5a0 16%,
+                #684018 31%,
+                #2a1a19 45%,
+                #100d10
+            );
+
+            border-radius: 5px 5px 8px 8px;
+
+            box-shadow: 0 4px 0 #080609;
+        }
+
+        /* BUTTONS */
+
+        .controls {
+            position: relative;
+            margin: 18px auto 0;
+            width: min(100%, 440px);
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        button:focus-visible {
+            outline: 3px solid white;
+            outline-offset: 5px;
+        }
+
+        #spin {
+            display: block;
+            width: 100%;
+            min-height: 67px;
+            padding: 15px 18px;
+
+            background: linear-gradient(
+                #fc6472,
+                #d72939 11%,
+                #ac1629 48%,
+                #730b18 100%
+            );
+
+            color: #fff4d1;
+
+            border: 3px solid #fce0a2;
+            border-radius: 15px;
+
+            box-shadow:
+                0 6px 0 #6d3117,
+                0 11px 21px #0009,
+                inset 0 2px 4px #ffb58b;
+
+            font-size: clamp(22px, 5vw, 30px);
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+
+            text-shadow: 0 2px 2px #650a19;
+
+            transition: transform 0.15s, filter 0.15s;
+        }
+
+        #spin:hover:not(:disabled) {
+            filter: brightness(1.12);
+            transform: translateY(-2px);
+        }
+
+        #spin:active:not(:disabled) {
+            transform: translateY(4px);
+        }
+
+        #spin:disabled {
+            cursor: wait;
+            filter: saturate(0.65);
+        }
+
+        /* SCORE MESSAGE */
+
+        .status {
+            margin: 16px 0 8px;
+            min-height: 26px;
+
+            font-size: clamp(15px, 3vw, 19px);
+            font-weight: bold;
+
+            color: #ffe3a2;
+        }
+
+        .options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+
+            margin-top: 12px;
+        }
+
+        .small-btn {
+            color: #edce98;
+
+            background: #180b123d;
+
+            border: 1px solid #bc895d66;
+            border-radius: 7px;
+
+            padding: 8px 13px;
+
+            font-size: 12px;
+        }
+
+        .small-btn:hover {
+            background: #ffffff10;
+            color: white;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* CONFETTI */
+
+        #confetti {
+            position: fixed;
+            inset: 0;
+
+            overflow: hidden;
+            pointer-events: none;
+
+            z-index: 9;
+        }
+
+        .confetti {
+            position: absolute;
+            top: -15px;
+
+            width: 8px;
+            height: 14px;
+
+            background: var(--c);
+
+            animation:
+                fall var(--t) linear var(--d) forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform:
+                    translate(var(--x), 110vh)
+                    rotate(760deg);
+
+                opacity: 0.2;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="confetti" aria-hidden="true"></div>
+
+    <main>
+
+        <header>
+            <p>Tonight's Karaoke Party</p>
+            <h1>Karaoke Twist</h1>
+        </header>
+
+        <!-- SLOT MACHINE -->
+
+        <section class="machine"
+                 aria-label="Slot-machine score reel">
+
+            <div class="cabinet">
+
+                <div class="outer-lamps"
+                     aria-hidden="true">
+                </div>
+
+                <div class="inner">
+
+                    <div class="reel">
+
+                        <div class="rail left"></div>
+
+                        <div class="viewport"
+                             aria-hidden="true">
+
+                            <div class="track" id="track"></div>
+
+                            <div class="window-highlight"></div>
+
+                        </div>
+
+                        <div class="rail right"></div>
+
+                        <div class="pointer"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="base"></div>
+
+        </section>
+
+        <!-- CONTROLS -->
+
+        <div class="controls">
+
+            <button id="spin">
+                Spin for your score
+            </button>
+
+            <p class="status"
+               id="status"
+               role="status"
+               aria-live="polite">
+
+                Finished singing? Let's see your score!
+
+            </p>
+
+            <div class="options">
+
+                <button class="small-btn"
+                        id="sound"
+                        aria-pressed="true">
+
+                    Sound: On
+
+                </button>
+
+                <button class="small-btn"
+                        id="fullscreen">
+
+                    Full screen
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        /* =====================================
+           SCORE SETTINGS
+        ===================================== */
+
+        const MIN_SCORE = 50;
+        const MAX_SCORE = 100;
+
+        // 3600 milliseconds = 3.6 seconds
+        const SPIN_TIME = 3600;
+
+        /* =====================================
+           VARIABLES
+        ===================================== */
+
+        const track = document.getElementById("track");
+        const spinButton = document.getElementById("spin");
+        const status = document.getElementById("status");
+        const machine = document.querySelector(".machine");
+        const soundButton = document.getElementById("sound");
+        const fullscreenButton = document.getElementById("fullscreen");
+        const confettiBox = document.getElementById("confetti");
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        );
+
+        let values = [68, 95, 72, 88, 100, 54, 93];
+
+        let currentIndex = 3;
+        let busy = false;
+        let soundOn = true;
+        let audioContext;
+
+        /* =====================================
+           RANDOM SCORE GENERATOR
+        ===================================== */
+
+        function randomScore() {
+
+            return Math.floor(
+                Math.random() *
+                (MAX_SCORE - MIN_SCORE + 1)
+            ) + MIN_SCORE;
+
+        }
+
+        /* =====================================
+           DECORATIVE LIGHTS
+        ===================================== */
+
+        function addBulb(parent, i, x, y) {
+
+            const bulb = document.createElement("span");
+
+            bulb.className = "bulb";
+            bulb.style.setProperty("--i", i);
+
+            if (x !== undefined) {
+
+                bulb.style.left = x + "%";
+                bulb.style.top = y + "%";
+
+                bulb.style.transform =
+                    "translate(-50%, -50%)";
+
+            }
+
+            parent.appendChild(bulb);
+
+        }
+
+        const outer = document.querySelector(".outer-lamps");
+
+        let bulbIndex = 0;
+
+        // Curved lights across the top
+
+        for (let i = 0; i <= 16; i++) {
+
+            const angle =
+                Math.PI + (i / 16) * Math.PI;
+
+            addBulb(
+                outer,
+                bulbIndex++,
+                50 + 48.5 * Math.cos(angle),
+                21 + 20 * Math.sin(angle)
+            );
+
+        }
+
+        // Lights down both sides
+
+        for (let i = 0; i < 14; i++) {
+
+            const y = 24 + i * 5.5;
+
+            addBulb(outer, bulbIndex++, 1.5, y);
+
+            addBulb(outer, bulbIndex++, 98.5, y);
+
+        }
+
+        // Inner golden rails
+
+        document.querySelectorAll(".rail").forEach(rail => {
+
+            for (let i = 0; i < 15; i++) {
+
+                addBulb(rail, bulbIndex++);
+
+            }
+
+        });
+
+        /* =====================================
+           DRAW THE NUMBER REEL
+        ===================================== */
+
+        function draw() {
+
+            const fragment = document.createDocumentFragment();
+
+            values.forEach(value => {
+
+                const row = document.createElement("div");
+
+                row.className = "number";
+
+                if (value === 100) {
+                    row.classList.add("jackpot");
+                }
+
+                row.textContent = value;
+
+                fragment.appendChild(row);
+
+            });
+
+            track.replaceChildren(fragment);
+
+        }
+
+        function position(index) {
+
+            const rowHeight =
+                track.firstElementChild
+                .getBoundingClientRect().height;
+
+            const offset = (2 - index) * rowHeight;
+
+            track.style.transform =
+                "translate3d(0, " + offset + "px, 0)";
+
+        }
+
+        /* =====================================
+           SOUND EFFECTS
+        ===================================== */
+
+        function initSound() {
+
+            if (!soundOn) return;
+
+            try {
+
+                const AudioClass =
+                    window.AudioContext ||
+                    window.webkitAudioContext;
+
+                if (!AudioClass) return;
+
+                if (!audioContext) {
+
+                    audioContext = new AudioClass();
+
+                }
+
+                if (audioContext.state === "suspended") {
+
+                    audioContext.resume().catch(() => {});
+
+                }
+
+            } catch (error) {
+
+                // The game still works without sound.
+
+            }
+
+        }
+
+        function tone(
+            frequency,
+            duration,
+            delay = 0,
+            volume = 0.045
+        ) {
+
+            if (
+                !soundOn ||
+                !audioContext ||
+                audioContext.state !== "running"
+            ) {
+                return;
+            }
+
+            try {
+
+                const start =
+                    audioContext.currentTime + delay;
+
+                const oscillator =
+                    audioContext.createOscillator();
+
+                const gain =
+                    audioContext.createGain();
+
+                oscillator.type = "triangle";
+
+                oscillator.frequency.setValueAtTime(
+                    frequency,
+                    start
+                );
+
+                gain.gain.setValueAtTime(
+                    volume,
+                    start
+                );
+
+                gain.gain.exponentialRampToValueAtTime(
+                    0.001,
+                    start + duration
+                );
+
+                oscillator.connect(gain);
+
+                gain.connect(audioContext.destination);
+
+                oscillator.start(start);
+
+                oscillator.stop(start + duration);
+
+            } catch (error) {
+
+                // Ignore unsupported sound effects.
+
+            }
+
+        }
+
+        /* =====================================
+           FUNNY SCORE MESSAGES
+        ===================================== */
+
+        function scoreComment(score) {
+
+            if (score === 100) {
+
+                return "JACKPOT! Karaoke royalty!";
+
+            }
+
+            if (score >= 90) {
+
+                return "Encore! The machine approves.";
+
+            }
+
+            if (score >= 80) {
+
+                return "A certified party banger.";
+
+            }
+
+            if (score >= 70) {
+
+                return "Not bad... the machine has spoken.";
+
+            }
+
+            if (score >= 60) {
+
+                return "The machine is feeling dramatic.";
+
+            }
+
+            return "Robbed by the score machine!";
+
+        }
+
+        /* =====================================
+           CONFETTI CELEBRATION
+        ===================================== */
+
+        function celebrate() {
+
+            if (reducedMotion.matches) return;
+
+            confettiBox.replaceChildren();
+
+            const colors = [
+                "#ffcf65",
+                "#fff0be",
+                "#f03045",
+                "#ff8395"
+            ];
+
+            for (let i = 0; i < 52; i++) {
+
+                const piece = document.createElement("i");
+
+                piece.className = "confetti";
+
+                piece.style.left =
+                    Math.random() * 100 + "%";
+
+                piece.style.setProperty(
+                    "--c",
+                    colors[i % colors.length]
+                );
+
+                piece.style.setProperty(
+                    "--t",
+                    (1.8 + Math.random() * 1.5) + "s"
+                );
+
+                piece.style.setProperty(
+                    "--d",
+                    Math.random() * 0.4 + "s"
+                );
+
+                piece.style.setProperty(
+                    "--x",
+                    ((Math.random() - 0.5) * 240) + "px"
+                );
+
+                confettiBox.appendChild(piece);
+
+            }
+
+            setTimeout(() => {
+
+                confettiBox.replaceChildren();
+
+            }, 3900);
+
+        }
+
+        /* =====================================
+           REVEAL FINAL SCORE
+        ===================================== */
+
+        function finish(score, targetIndex) {
+
+            currentIndex = targetIndex;
+
+            position(currentIndex);
+
+            track.children[currentIndex]
+                .classList.add("winner");
+
+            machine.classList.remove("spinning");
+            machine.classList.add("finished");
+
+            status.textContent =
+                score + "/100 — " + scoreComment(score);
+
+            spinButton.textContent = "Spin again";
+
+            spinButton.disabled = false;
+
+            busy = false;
+
+            // Victory sound
+
+            const notes = [
+                523,
+                659,
+                784,
+                1046
+            ];
+
+            notes.forEach((note, i) => {
+
+                tone(note, 0.3, i * 0.11, 0.075);
+
+            });
+
+            celebrate();
+
+        }
+
+        /* =====================================
+           SPIN THE SLOT MACHINE
+        ===================================== */
+
+        function spin() {
+
+            if (busy) return;
+
+            busy = true;
+
+            initSound();
+
+            machine.classList.remove("finished");
+            machine.classList.add("spinning");
+
+            spinButton.disabled = true;
+            spinButton.textContent = "Spinning...";
+
+            status.textContent =
+                "The judges are... a slot machine.";
+
+            confettiBox.replaceChildren();
+
+            // Select the randomized final score.
+
+            const result = randomScore();
+
+            // Preserve the currently visible numbers.
+
+            values = values.slice(
+                currentIndex - 3,
+                currentIndex + 4
+            );
+
+            currentIndex = 3;
+
+            // Generate the numbers displayed while spinning.
+
+            for (let i = 0; i < 49; i++) {
+
+                values.push(randomScore());
+
+            }
+
+            // Add the final result.
+
+            const targetIndex = values.length;
+
+            values.push(
+                result,
+                randomScore(),
+                randomScore(),
+                randomScore()
+            );
+
+            draw();
+
+            position(currentIndex);
+
+            if (reducedMotion.matches) {
+
+                finish(result, targetIndex);
+
+                return;
+
+            }
+
+            const startIndex = currentIndex;
+
+            const startTime = performance.now();
+
+            let lastTick = startIndex;
+
+            function animate(now) {
+
+                const progress = Math.min(
+                    1,
+                    (now - startTime) / SPIN_TIME
+                );
+
+                // Accelerate, then gradually slow down.
+
+                let eased;
+
+                if (progress < 0.14) {
+
+                    eased =
+                        4.05 * progress * progress;
+
+                } else {
+
+                    eased = 1 - Math.pow(
+                        (1 - progress) / 0.86,
+                        3
+                    ) * 0.92062;
+
+                }
+
+                const index =
+                    startIndex +
+                    (targetIndex - startIndex) * eased;
+
+                position(index);
+
+                const tick = Math.floor(index);
+
+                if (tick !== lastTick) {
+
+                    tone(
+                        540 + (tick % 3) * 70,
+                        0.045,
+                        0,
+                        0.035
+                    );
+
+                    lastTick = tick;
+
+                }
+
+                if (progress < 1) {
+
+                    requestAnimationFrame(animate);
+
+                } else {
+
+                    finish(result, targetIndex);
+
+                }
+
+            }
+
+            requestAnimationFrame(animate);
+
+        }
+
+        /* =====================================
+           BUTTON EVENT LISTENERS
+        ===================================== */
+
+        spinButton.addEventListener("click", spin);
+
+        soundButton.addEventListener("click", () => {
+
+            soundOn = !soundOn;
+
+            soundButton.textContent =
+                "Sound: " + (soundOn ? "On" : "Off");
+
+            soundButton.setAttribute(
+                "aria-pressed",
+                String(soundOn)
+            );
+
+            if (soundOn) {
+
+                initSound();
+
+                tone(660, 0.12);
+
+            }
+
+        });
+
+        if (!document.fullscreenEnabled) {
+
+            fullscreenButton.hidden = true;
+
+        }
+
+        fullscreenButton.addEventListener("click", async () => {
+
+            try {
+
+                if (document.fullscreenElement) {
+
+                    await document.exitFullscreen();
+
+                } else {
+
+                    await document.documentElement
+                        .requestFullscreen();
+
+                }
+
+            } catch (error) {
+
+                fullscreenButton.textContent =
+                    "Full screen unavailable";
+
+            }
+
+        });
+
+        document.addEventListener("fullscreenchange", () => {
+
+            fullscreenButton.textContent =
+                document.fullscreenElement
+                    ? "Exit full screen"
+                    : "Full screen";
+
+        });
+
+        // Press the spacebar to spin.
+
+        document.addEventListener("keydown", event => {
+
+            if (
+                event.code === "Space" &&
+                event.target === document.body
+            ) {
+
+                event.preventDefault();
+
+                spin();
+
+            }
+
+        });
+
+        // Keep the score centred when resizing the window.
+
+        window.addEventListener("resize", () => {
+
+            if (!busy) {
+
+                position(currentIndex);
+
+            }
+
+        });
+
+        // Initial machine display.
+
+        draw();
+
+        position(currentIndex);
+
+    </script>
+
+</body>
+
+</html>
